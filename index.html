@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volopay AR concept demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232E8CFF%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%277%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273.5%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>
+(function(){
+  /* Show one loading screen until the 3D scene is ready, so the page never
+     flashes the plain version first and then swaps. */
+  var d=document.documentElement,ok=false,done=false;
+  try{ok=!!document.createElement("canvas").getContext("webgl2")}catch(e){}
+  if(!ok)return;
+  d.classList.add("boot");
+  window.__bootDone=function(){
+    if(done)return;done=true;
+    var b=document.getElementById("boot");
+    d.classList.remove("boot");
+    if(b){b.classList.add("out");setTimeout(function(){b.remove()},900)}
+  };
+  /* If three.js never arrives (offline, blocked CDN), show the 2D version. */
+  setTimeout(function(){if(!window.__glStarted){window.__bootGaveUp=true;window.__bootDone()}},10000);
+  setTimeout(function(){if(!done){window.__bootGaveUp=true;window.__bootDone()}},22000);
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js" crossorigin>
+</head>
+<body>
+<div id="boot" aria-hidden="true"><span class="boot-mark"></span><span class="boot-bar"><i></i></span><span class="boot-txt">Loading the demo</span></div>
+<canvas id="bg" aria-hidden="true"></canvas><div class="gridfloor" aria-hidden="true"></div><div class="streak s-a" aria-hidden="true"></div><div class="streak s-b" aria-hidden="true"></div>
+<div class="guide">
+  <ol id="guide" aria-label="Demo path"></ol>
+  <span class="note">Sample data. No bank, customer or real payment is involved.</span>
+  <button class="restart" id="restart">Start over</button>
+</div>
+<header class="app">
+  <div class="in">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>Volopay AR concept demo</div>
+    <nav class="tabs" aria-label="Sections">
+      <button id="tab-inv" aria-current="page">Invoices</button>
+      <button id="tab-partner">Partner view</button>
+    </nav>
+    <div class="org" id="org"></div>
+  </div>
+</header>
+<main>
+<section class="screen" id="intro" hidden>
+  <div class="hero">
+    <div>
+      <span class="kicker">Concept prototype for Learnall Solutions, Zoho Premium Partner, Hyderabad</span>
+      <h1>From invoice to matched payment, without anyone reading a bank statement.</h1>
+      <p class="lead">Follow one invoice for a sample client of an accounting firm. It is sent with GST worked out, the customer pays by UPI, and Volopay works out which invoice the money belongs to.</p>
+      <div class="actions"><button class="btn big" id="start">Start the demo</button><button class="btn ghost big" id="skip-partner">Skip to the partner view</button></div>
+      <ul class="facts"><li>About two minutes</li><li>Sample data only</li><li>Works on phone and desktop</li></ul>
+    </div>
+    <div class="holo" aria-hidden="true">
+      <div class="holo-rig" id="stack">
+        <div class="hcard main">
+          <div class="hm-top"><div><div class="hm-t">Tax invoice</div><div class="hm-s">INV-1043, 1 Dec 2026</div></div><span class="hm-mk"></span></div>
+          <div class="hm-party"><div><b>Billed to</b>Demo Textiles Pvt Ltd<span>Mysuru, Karnataka</span></div><div><b>Due date</b>16 Dec 2026<span>UPI or bank transfer</span></div></div>
+          <table class="hm-tbl"><tr><th>Item</th><th>Qty</th><th>Amount</th></tr><tr><td>Corrugated boxes, 5-ply</td><td>2,000</td><td>₹77,000</td></tr><tr><td>Printing and branding</td><td>1</td><td>₹12,000</td></tr></table>
+          <div class="hm-tot"><div><span>Subtotal</span><span>₹89,000</span></div><div><span>CGST 9%</span><span>₹8,010</span></div><div><span>SGST 9%</span><span>₹8,010</span></div><div class="g"><span>Total</span><span>₹1,05,020</span></div></div>
+          <div class="hm-sign">Demo Packaging Co.</div>
+        </div>
+        <div class="hcard s1"><div class="hl">Bank credit</div><div class="hv">+₹1,05,020</div><div class="hs">UPI note contains INV-1043</div><div class="hbar"><i></i></div></div>
+        <div class="hcard s2"><div class="hl">Checks passed</div><div class="hv">4 of 4</div><ul class="hchk"><li>Amount</li><li>Invoice number</li><li>Payer</li><li>Not a duplicate</li></ul></div>
+        <div class="hcard s3"><div class="hl">Invoice settled</div><svg class="hring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" class="trk"/><circle cx="60" cy="60" r="48" class="val"/><text x="60" y="58" text-anchor="middle" class="t1">100%</text><text x="60" y="78" text-anchor="middle" class="t2">INV-1043 paid</text></svg></div>
+      </div>
+      <div class="pedestal" aria-hidden="true"><span class="beam"></span><div class="pbase"></div><div class="pdisc"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="rip"></i></div></div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="home" hidden>
+  <div class="head">
+    <div><h1>Invoices</h1><p>Everything you have billed, and what is still waiting to be paid.</p></div>
+    <button class="btn" id="to-create">Create invoice</button>
+  </div>
+  <div class="sums" id="sums"></div>
+  <div class="sheet"><table>
+    <thead><tr><th>Invoice</th><th>Customer</th><th>Due date</th><th>Status</th><th class="r">Amount</th></tr></thead>
+    <tbody id="list"></tbody>
+  </table></div>
+</section>
+<section class="screen" id="create" hidden>
+  <div class="head">
+    <div><h1>New invoice</h1><p>Change the customer or the quantities and the invoice on the right updates, including GST.</p></div>
+  </div>
+  <div class="split">
+    <div class="panel">
+      <h2>Invoice details</h2>
+      <label class="f"><span>Customer</span><select id="cust"></select></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <label class="f"><span>Invoice date</span><input value="1 Dec 2026" readonly></label>
+        <label class="f"><span>Payment terms</span><input value="Due in 15 days" readonly></label>
+      </div>
+      <h2 style="margin-top:8px">Items</h2>
+      <table class="lines"><thead><tr><th>Item</th><th class="q">Qty</th><th class="rt">Rate (₹)</th><th></th></tr></thead><tbody id="lines"></tbody></table>
+      <p class="hint" id="taxhint"></p>
+      <div class="actions">
+        <button class="btn big" id="send">Send invoice</button>
+        <button class="btn ghost" id="cancel-create">Cancel</button>
+      </div>
+      <p class="hint" style="margin-top:12px">The customer gets a link to pay by UPI or bank transfer. Nothing is actually sent in this demo.</p>
+    </div>
+    <div class="doc" id="preview" aria-live="polite"></div>
+  </div>
+</section>
+<section class="screen" id="sent" hidden>
+  <div class="head">
+    <div><h1>Invoice sent</h1><p id="sent-p"></p></div>
+    <button class="btn big" id="to-pay">View as the customer</button>
+  </div>
+  <div class="sentgrid">
+    <div class="panel">
+      <h2>What happens to this invoice</h2>
+      <ol class="tl" id="tl1"></ol>
+    </div>
+    <div class="doc" id="preview2"></div>
+  </div>
+</section>
+<section class="screen" id="pay" hidden>
+  <div class="head">
+    <div><h1>Customer pays</h1><p id="pay-p"></p></div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="mail" id="mail"></div>
+      <div class="feed" id="feed" style="margin-top:20px"></div>
+      <div class="next" id="pay-next" hidden><button class="btn big" id="to-match">Open cash application</button></div>
+    </div>
+    <div class="phonecol"><div class="phone-wrap" id="phonewrap"><div class="phone"><div class="scr" id="scr"></div></div></div><div class="pedestal" aria-hidden="true"><span class="beam"></span><div class="pbase"></div><div class="pdisc"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="rip"></i></div></div></div>
+  </div>
+</section>
+<section class="screen" id="match" hidden>
+  <div class="head">
+    <div><h1 id="match-h">Matching the payment</h1><p id="match-p"></p></div>
+  </div>
+  <div class="mgrid">
+    <div class="credit">
+      <div class="hint">Bank credit received</div>
+      <div class="amt" id="m-amt"></div>
+      <div class="nar" id="m-nar"></div>
+      <div class="hint" id="m-meta"></div>
+      <ul class="checks" id="checks"></ul>
+    </div>
+    <div>
+      <h2 style="font-size:17px;margin-bottom:12px">Open invoices</h2>
+      <div class="openlist" id="open"></div>
+      <div class="posted" id="posted" hidden></div>
+      <div class="next" id="m-next" hidden>
+        <button class="btn big" id="to-partner">See the partner view</button>
+        <button class="btn ghost" id="replay">Replay the match</button>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="partner" hidden>
+  <div class="head">
+    <div><h1>All client receivables</h1><p>One screen for the accountant: each client's invoices, payments and matching, kept in the books you already run for them.</p></div>
+  </div>
+  <div class="pbar">A preview of what <b>Learnall Solutions</b> could see as a Volopay partner, shown with six sample clients. The first row, marked with a blue edge, is the invoice you just followed.</div>
+  <div class="sums" id="psums"></div>
+  <div class="chart3">
+    <div class="c3stage" id="c3stage"><div class="plane" id="c3plane"></div></div>
+    <div class="c3info"><div id="c3info"></div>
+      <div class="legend"><span><i style="background:#2E8CFF"></i>Outstanding, not yet due</span><span><i style="background:#FF5C7A"></i>Overdue</span></div>
+      <p class="hint" style="margin-top:10px">Bar height is each client's outstanding amount. Point at a bar or a row to see the details.</p>
+    </div>
+  </div>
+  <div class="sheet"><table>
+    <thead><tr><th>Client</th><th>Books</th><th class="r">Outstanding</th><th class="r">Overdue</th><th>Payments matched automatically</th></tr></thead>
+    <tbody id="plist"></tbody>
+  </table></div>
+</section>
+<p class="foot-note">Concept prototype made for the Volopay partnership assignment, not a Volopay product screen. Names, GSTINs, bank references and amounts are made up.</p>
+</main>
+<script src="app.js"></script>
+<script type="module" src="gl.js"></script>
+</body>
+</html>
