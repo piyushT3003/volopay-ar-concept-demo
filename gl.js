@@ -37,6 +37,9 @@ if (!(s && c)) window.__bootGaveUp = !0, window.__bootDone && window.__bootDone(
     const E = new t.WebGLRenderer({
       canvas: P,
       antialias: !0,
+      // alpha keeps Chrome from turning this full-screen canvas into a hardware
+      // overlay, which caused black rectangles to flash on some Windows GPUs.
+      alpha: !0,
       powerPreference: "high-performance"
     });
     E.setPixelRatio(S), E.setSize(x(), C(), !1), E.setClearColor(198418, 1), E.toneMapping = t.ACESFilmicToneMapping, 
@@ -1038,7 +1041,8 @@ if (!(s && c)) window.__bootGaveUp = !0, window.__bootDone && window.__bootDone(
       s.id = "c3gl", s.setAttribute("aria-hidden", "true"), i.appendChild(s);
       const c = new t.WebGLRenderer({
         canvas: s,
-        antialias: !0
+        antialias: !0,
+        alpha: !0
       });
       c.setPixelRatio(S), c.setClearColor(397607, 1), s.addEventListener("webglcontextlost", t => {
         t.preventDefault(), d();
