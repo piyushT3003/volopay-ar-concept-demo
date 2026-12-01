@@ -864,7 +864,12 @@ if (!(s && c)) window.__bootGaveUp = !0, window.__bootDone && window.__bootDone(
       });
     }
     let ue = 0, fe = 0;
+    // Redraw the 3D scene only while something is moving. On settled working
+    // screens the canvas holds still, which stops black flashes on some GPUs.
+    let glKick = 0;
+    const glActive = now => !glRevealed || ce || "hero" === de || ee || ue > 0 || $t.opacity > .01 || now < glKick;
     window.__glHook = function(t, e) {
+      glKick = performance.now() + 5e3;
       if (It = s.state(), "screen" === t) {
         "match" !== e && (_t = It.matched), [ "inv", "credit", "ring", "phone", "bank", "mini" ].forEach(Vt);
         const t = re[e] || "inv";
@@ -1166,7 +1171,7 @@ if (!(s && c)) window.__bootGaveUp = !0, window.__bootDone && window.__bootDone(
     let Se = x(), xe = C(), Ce = 0;
     function Pe() {
       const t = x(), e = C();
-      t === Se && (v || Math.abs(e - xe) < 2) || (Se = t, xe = e, E.setSize(t, e, !1), 
+      t === Se && (v || Math.abs(e - xe) < 2) || (Se = t, xe = e, glKick = performance.now() + 1e3, E.setSize(t, e, !1), 
       F && F.setSize(t, e), R.aspect = t / e, R.updateProjectionMatrix(), we && (we.r.setSize(t, e, !1), 
       we.cm.aspect = t / e, we.cm.updateProjectionMatrix()), de && pe(de, !0));
     }
@@ -1226,7 +1231,7 @@ if (!(s && c)) window.__bootGaveUp = !0, window.__bootDone && window.__bootDone(
       }
       if (ue > 0 && (ue = Math.max(0, ue - .8 * o)), st[2].userData.light.color.setRGB(.31 + .1 * ue, .7 + .2 * ue, 1 - .4 * ue), 
       st[2].userData.light.intensity = 22 + 60 * ue, Xt.userData.frame.material.color.copy(_t ? new t.Color(6090933) : y).multiplyScalar(2.4 + 2 * ue), 
-      k(), Me && Me.frame(e), !glRevealed) {
+      glActive(e) && k(), Me && Me.frame(e), !glRevealed) {
         // Warm-up: measure speed while the loading screen is still up, pick the
         // quality level once, then reveal. Nothing changes after the reveal.
         if (++glWarm > 8) Ee += Math.min(n, .25), Te++;

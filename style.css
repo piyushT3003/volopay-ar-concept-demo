@@ -571,3 +571,5 @@ html.gl #gl{visibility:visible}
 @media (prefers-reduced-motion:reduce){.boot-mark,.boot-bar i{animation:none}}
 /* Keep the WebGL canvases out of Chrome's hardware-overlay path (black flashes on some GPUs) */
 #gl,#c3gl{opacity:.999}
+/* No blend-mode layers over the live 3D canvas */
+html.gl .tilt:after{display:none}
