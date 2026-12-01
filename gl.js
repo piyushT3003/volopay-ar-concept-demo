@@ -26,8 +26,18 @@ if (!(s && c)) window.__bootGaveUp = !0, window.__bootDone && window.__bootDone(
     try {
       await Promise.race([ Promise.all([ "700 40px Sora", "600 30px Manrope", "500 30px Manrope" ].map(t => document.fonts.load(t))), new Promise(t => setTimeout(t, 1500)) ]);
     } catch (t) {}
-    const c = "Sora, Manrope, 'Segoe UI', sans-serif", p = "Manrope, 'Segoe UI', sans-serif", h = "italic 500 46px 'Brush Script MT','Segoe Script',cursive", m = "#8FCBFF", u = "#93ADD3", f = "#EAF3FF", w = "#62DAFF", g = "#5CF0B5", y = new t.Color(8378623), M = s.inr, v = matchMedia("(pointer:coarse)").matches, b = v || innerWidth <= 980 || (navigator.deviceMemory || 8) <= 4;
-    let S = Math.min(b ? 1.25 : 1.5, window.devicePixelRatio || 1);
+    const c = "Sora, Manrope, 'Segoe UI', sans-serif", p = "Manrope, 'Segoe UI', sans-serif", h = "italic 500 46px 'Brush Script MT','Segoe Script',cursive", m = "#8FCBFF", u = "#93ADD3", f = "#EAF3FF", w = "#62DAFF", g = "#5CF0B5", y = new t.Color(8378623), M = s.inr, v = matchMedia("(pointer:coarse)").matches, glWeak = (() => {
+      // Integrated laptop graphics (e.g. Intel UHD) can't keep up with bloom and
+      // real glass at full-screen sizes, and stutter or flash black in Chrome.
+      // Those get the lighter mode at a lower internal resolution.
+      try {
+        const g = document.createElement("canvas").getContext("webgl2"), x = g && g.getExtension("WEBGL_debug_renderer_info"), r = x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : "", lc = g && g.getExtension("WEBGL_lose_context");
+        return lc && lc.loseContext(), /Intel|UHD|Iris|HD Graphics|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(r);
+      } catch (t) {
+        return !1;
+      }
+    })(), b = v || glWeak || innerWidth <= 980 || (navigator.deviceMemory || 8) <= 4;
+    let S = Math.min(glWeak ? 1 : b ? 1.25 : 1.5, window.devicePixelRatio || 1);
     const x = () => P.clientWidth || innerWidth, C = () => P.clientHeight || innerHeight, P = document.createElement("canvas");
     P.id = "gl", P.setAttribute("aria-hidden", "true"), document.body.prepend(P), P.addEventListener("webglcontextlost", t => {
       t.preventDefault(), d();
